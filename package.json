@@ -1,0 +1,34 @@
+{
+  "name": "aa-wallet-edu",
+  "version": "1.0.0",
+  "main": "entrypoint.ts",
+  "private": true,
+  "scripts": {
+    "start": "adb reverse tcp:8081 tcp:8081 2>/dev/null; expo start --localhost",
+    "android": "adb reverse tcp:8081 tcp:8081 && expo run:android",
+    "ios": "expo run:ios"
+  },
+  "dependencies": {
+    "@ethersproject/shims": "^5.8.0",
+    "@tanstack/react-query": "^5.101.2",
+    "babel-preset-expo": "~57.0.0",
+    "expo": "~57.0.2",
+    "expo-constants": "~57.0.3",
+    "expo-dev-client": "~57.0.5",
+    "expo-linking": "~57.0.1",
+    "expo-router": "~57.0.3",
+    "expo-status-bar": "~57.0.0",
+    "fast-text-encoding": "^1.0.6",
+    "react": "19.2.3",
+    "react-native": "0.86.0",
+    "react-native-get-random-values": "~1.11.0",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "4.25.2",
+    "viem": "^2.54.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~6.0.3"
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+}

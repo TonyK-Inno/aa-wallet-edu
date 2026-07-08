@@ -14,7 +14,7 @@ Educational Expo app for **Account Abstraction** — Safe smart accounts + passk
 
 ## Status
 
-**Phase 0 complete** — Expo Router shell only. Follow `PLAN.md` for implementation order.
+**Phase 2 complete** — passkey create / restore on Home tab. Phase 3 next: deploy Safe on Sepolia.
 
 ## Quick start
 
@@ -47,7 +47,104 @@ See `.env.example`. Required over time:
 | `EXPO_PUBLIC_RPC_URL` | Phase 1+ |
 | `EXPO_PUBLIC_SAFE_DEPLOYER_PK` | Phase 3 (Sepolia test key only) |
 | `EXPO_PUBLIC_SAFE_OWNERS` | Phase 3 |
-| `EXPO_PUBLIC_PASSKEY_DOMAIN` | Phase 2 (ngrok HTTPS domain) |
+| `EXPO_PUBLIC_PASSKEY_DOMAIN` | Phase 2 (ngrok HTTPS domain, no `https://`) |
+
+### Passkeys setup (Phase 2 — Android)
+
+Mobile passkeys need a **public HTTPS domain** as the WebAuthn RP ID. This repo includes a local AASA server under `server/aasa/` (Android `assetlinks.json` for `com.aawalletedu.app`). **iOS is not configured.**
+
+**Terminal 1 — AASA server**
+
+```bash
+npm run aasa:install   # once
+npm run aasa           # http://localhost:3000
+```
+
+**Terminal 2 — ngrok**
+
+```bash
+ngrok http 3000
+```
+
+Copy the ngrok host (no `https://`) into `.env`:
+
+```env
+EXPO_PUBLIC_PASSKEY_DOMAIN=abc123.ngrok-free.app
+```
+
+**Terminal 3 — rebuild app**
+
+```bash
+npm run android
+```
+
+Verify in a browser: `https://YOUR-NGROK-HOST/.well-known/assetlinks.json`
+
+Android emulator/device needs a **Play Store** system image.
+
+See `server/aasa/README.md` for the debug keystore SHA-256 fingerprint (`npm run aasa:fingerprint`).
+
+### When ngrok URL changes (dev)
+
+Passkeys are bound to the **RP ID** — the hostname in `EXPO_PUBLIC_PASSKEY_DOMAIN`. That is your ngrok host, not localhost and not your Safe address.
+
+| ngrok plan | URL after restart | Change `.env`? | New passkey? |
+|------------|-------------------|----------------|--------------|
+| **Free** | Usually a **new** host | Yes | Yes (for a clean flow) |
+| **Paid / reserved** | **Same** host | No | No — keep using the existing passkey |
+
+**Why it matters:** `create` and `get` (sign / verify) both use `EXPO_PUBLIC_PASSKEY_DOMAIN` as `rpId`. If the domain changes, the app can no longer unlock a passkey that was created on the old domain.
+
+#### One demo session (recommended)
+
+Keep the same ngrok process running for the whole stretch (Phase 2 → 7):
+
+1. `npm run aasa` + `ngrok http 3000` → copy host into `.env`
+2. Restart Metro (`npm run start`) so env is picked up
+3. Create passkey once
+4. Do **not** restart ngrok until you are OK resetting the passkey demo
+
+#### After ngrok restarts with a new URL
+
+1. Copy the **new** host into `.env` (no `https://`, no trailing space):
+
+   ```env
+   EXPO_PUBLIC_PASSKEY_DOMAIN=new-subdomain.ngrok-free.app
+   ```
+
+2. Restart Metro (or reload the app)
+3. **Reset the passkey demo** (app storage is not enough — cloud copy may remain):
+
+   | Step | Action |
+   |------|--------|
+   | App | **Remove stored passkey** in the Home panel, or clear app storage / reinstall |
+   | Android | **Google Password Manager** → delete passkeys for the **old** ngrok domain |
+   | App | **Create passkey** again on the new domain |
+
+4. Verify: `https://NEW-HOST/.well-known/assetlinks.json` still serves `assetlinks.json` (AASA server + ngrok must be running)
+
+#### If you already deployed a Safe (Phase 3+)
+
+The **Safe contract on Sepolia stays on-chain**, but you **cannot sign** with the old passkey if `.env` points at a new RP ID. The owner is still registered; unlocking the credential requires the **original** domain.
+
+| Situation | What to do |
+|-----------|------------|
+| Old ngrok URL still available | Put the **old** host back in `.env` → signing works again |
+| URL gone (typical on free ngrok) | **New demo:** new passkey on new domain + deploy a **new** Safe, or add a new passkey owner (Phase 4+) |
+| Production later | Use a **stable owned domain** (not ngrok) — passkey + Safe stay aligned long-term |
+
+#### Clean demo checklist
+
+```text
+□ npm run aasa running
+□ ngrok http 3000 running
+□ .env EXPO_PUBLIC_PASSKEY_DOMAIN matches current ngrok host
+□ Metro restarted after .env change
+□ Old passkeys removed (app + Google Password Manager) if domain changed
+□ Create passkey → verify → continue to Safe phases on same domain
+```
+
+**Production:** replace ngrok with your own HTTPS domain and host `assetlinks.json` there. URL does not change, so passkeys and signing stay stable.
 
 ## Continuing in a new Cursor chat
 

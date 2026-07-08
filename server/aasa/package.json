@@ -1,0 +1,14 @@
+{
+  "name": "aa-wallet-edu-aasa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local dev server for Android assetlinks.json (passkeys). Tunnel with ngrok.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "fingerprint": "node print-debug-fingerprint.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

@@ -115,9 +115,9 @@ Each phase = one chunk. After each: explain user flow, libraries, theory.
 **Goal:** Same RN crypto foundation as sibling edu apps.
 
 #### Build
-- [ ] `npm install` + `npx expo run:android` (or ios) succeeds
-- [ ] Confirm polyfills in `entrypoint.ts`
-- [ ] Document USB + `adb reverse` in README (copy pattern from privy-edu)
+- [x] `npm install` + `npx expo run:android` (or ios) succeeds
+- [x] Confirm polyfills in `entrypoint.ts`
+- [x] Document USB + `adb reverse` in README (copy pattern from privy-edu)
 
 #### Teach
 - Why AA stacks still need get-random-values / viem polyfills
@@ -129,10 +129,10 @@ Each phase = one chunk. After each: explain user flow, libraries, theory.
 **Goal:** Create and persist a passkey on device.
 
 #### Build
-- [ ] Add `react-native-passkeys`, `@react-native-async-storage/async-storage`
-- [ ] `src/lib/passkeys.ts`, `src/lib/storage.ts`
-- [ ] `EXPO_PUBLIC_PASSKEY_DOMAIN` + ngrok / AASA setup (Safe tutorial §7)
-- [ ] `PasskeyPanel.tsx` on Home — create / restore passkey
+- [x] Add `react-native-passkeys`, `@react-native-async-storage/async-storage`
+- [x] `src/lib/passkeys.ts`, `src/lib/storage.ts`
+- [x] `EXPO_PUBLIC_PASSKEY_DOMAIN` + ngrok / AASA setup (Safe tutorial §7) — `server/aasa/` in repo (Android)
+- [x] `PasskeyPanel.tsx` on Home — create / restore passkey
 
 #### Teach
 - WebAuthn on mobile; RP ID must be HTTPS domain, not localhost
@@ -240,8 +240,8 @@ Each phase = one chunk. After each: explain user flow, libraries, theory.
 | Phase | Feature | Status |
 |-------|---------|--------|
 | 0 | Expo + Router shell | ✅ |
-| 1 | Polyfills & dev build | ⬜ |
-| 2 | Passkey onboarding | ⬜ |
+| 1 | Polyfills & dev build | ✅ |
+| 2 | Passkey onboarding | ✅ |
 | 3 | Deploy Safe | ⬜ |
 | 4 | Passkey as owner | ⬜ |
 | 5 | Read balance | ⬜ |

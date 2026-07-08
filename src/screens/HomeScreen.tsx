@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NetworkBanner } from '../components/NetworkBanner';
+import { PasskeyPanel } from '../components/PasskeyPanel';
 
 export function HomeScreen() {
   return (
@@ -10,20 +11,14 @@ export function HomeScreen() {
         <Text style={styles.title}>AA Wallet Edu</Text>
         <Text style={styles.subtitle}>Smart account (Safe + passkeys)</Text>
         <Text style={styles.hint}>
-          Phase 0 shell — follow PLAN.md to add passkey onboarding and Safe deployment.
+          Phase 2 — create a passkey on this device. Phase 3+ will deploy the Safe smart account on
+          Sepolia.
         </Text>
       </View>
 
       <View style={styles.panel}>
         <NetworkBanner />
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Coming in Phase 2+</Text>
-          <Text style={styles.cardText}>
-            • Create passkey (Face ID / fingerprint){'\n'}• Deploy Safe smart account on Sepolia
-            {'\n'}• Show smart account balance{'\n'}• Sign & send via Safe + passkey owner
-          </Text>
-        </View>
+        <PasskeyPanel />
 
         <View style={styles.eduBox}>
           <Text style={styles.eduTitle}>How this differs from your other edu apps</Text>
@@ -65,24 +60,6 @@ const styles = StyleSheet.create({
   panel: {
     gap: 12,
     width: '100%',
-  },
-  card: {
-    backgroundColor: '#f8fafc',
-    borderColor: '#e2e8f0',
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 8,
-    padding: 16,
-  },
-  cardTitle: {
-    color: '#334155',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  cardText: {
-    color: '#64748b',
-    fontSize: 14,
-    lineHeight: 22,
   },
   eduBox: {
     backgroundColor: '#ecfdf5',

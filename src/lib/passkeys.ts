@@ -1,3 +1,4 @@
+import type { Base64URLString } from 'react-native-passkeys/build/ReactNativePasskeys.types';
 import RNBase64 from 'react-native-base64';
 import { create, get, isSupported } from 'react-native-passkeys';
 import type { CreationResponse } from 'react-native-passkeys/build/ReactNativePasskeys.types';
@@ -12,7 +13,10 @@ import {
   passkeyUserName,
 } from '../config/passkeys';
 
-export type StoredPasskey = CreationResponse;
+export type StoredPasskey = CreationResponse & {
+  /** Captured at create time — required after JSON storage for Safe.createPasskeySigner. */
+  publicKey?: Base64URLString | null;
+};
 
 export function assertPasskeyDomainConfigured(): void {
   if (!isPasskeyDomainConfigured) {
@@ -66,7 +70,9 @@ export async function createPasskey(): Promise<StoredPasskey> {
     throw new Error('Passkey creation was cancelled or failed.');
   }
 
-  return passkey;
+  const publicKey = passkey.response.getPublicKey?.() ?? null;
+
+  return { ...passkey, publicKey };
 }
 
 /** Prompt biometrics to prove an existing stored passkey still works. */
@@ -127,6 +133,28 @@ export async function getPasskey(
         ? base64UrlToArrayBuffer(credential.response.userHandle)
         : null,
     },
+  } as Credential;
+}
+
+/** Rebuild a WebAuthn Credential from AsyncStorage JSON for Protocol Kit. */
+export function storedPasskeyToCredential(stored: StoredPasskey): Credential {
+  const publicKey = stored.publicKey ?? null;
+
+  if (!publicKey) {
+    throw new Error(
+      'Stored passkey is missing publicKey. Remove and create a new passkey on Home, then try again.',
+    );
+  }
+
+  return {
+    id: stored.id,
+    rawId: base64UrlToArrayBuffer(stored.rawId),
+    type: stored.type,
+    response: {
+      clientDataJSON: base64UrlToArrayBuffer(stored.response.clientDataJSON),
+      attestationObject: base64UrlToArrayBuffer(stored.response.attestationObject),
+      getPublicKey: () => publicKey,
+    } as AuthenticatorAttestationResponse,
   } as Credential;
 }
 

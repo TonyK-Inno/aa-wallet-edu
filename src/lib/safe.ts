@@ -1,10 +1,16 @@
-import Safe from '@safe-global/protocol-kit';
+import Safe, {
+  getPasskeyOwnerAddress,
+  getP256VerifierAddress,
+  type PasskeyArgType,
+} from '@safe-global/protocol-kit';
+import { SigningMethod } from '@safe-global/types-kit';
 import { waitForTransactionReceipt } from 'viem/actions';
 import type { Account, Chain, Hex, Transport, WaitForTransactionReceiptReturnType } from 'viem';
 import type { WalletClient } from 'viem';
 
 import { getSafeOwners, safeDeployerPrivateKey, safeSaltNonce } from '../config/safe';
-import { rpcUrl } from '../config/networks';
+import { rpcUrl, sepoliaNetwork } from '../config/networks';
+import { getPasskey, storedPasskeyToCredential, type StoredPasskey } from './passkeys';
 
 export type SafeAccountState = {
   protocolKit: Safe;
@@ -93,6 +99,114 @@ export async function reconnectDeployedSafe(safeAddress: `0x${string}`): Promise
   return Safe.init({
     provider: rpcUrl,
     signer: safeDeployerPrivateKey,
+    safeAddress,
+  });
+}
+
+export async function createPasskeyOwnerSigner(storedPasskey: StoredPasskey): Promise<PasskeyArgType> {
+  const credential = storedPasskeyToCredential(storedPasskey);
+  const signer = await Safe.createPasskeySigner(credential);
+
+  return {
+    ...signer,
+    verifierAddress: getP256VerifierAddress(String(sepoliaNetwork.id)),
+    getFn: async (options) => {
+      const credential = await getPasskey(options);
+      if (!credential) {
+        throw new Error('Passkey unlock was cancelled or failed.');
+      }
+
+      return credential;
+    },
+  };
+}
+
+export async function isPasskeySafeOwner(
+  protocolKit: Safe,
+  passkeySigner: PasskeyArgType,
+): Promise<boolean> {
+  const owners = await protocolKit.getOwners();
+  const passkeyOwnerAddress = await getPasskeyOwnerAddress(protocolKit, passkeySigner);
+
+  return owners.some((owner) => owner.toLowerCase() === passkeyOwnerAddress.toLowerCase());
+}
+
+async function waitUntilPasskeyOwner(
+  protocolKit: Safe,
+  passkeySigner: PasskeyArgType,
+  maxAttempts = 20,
+  delayMs = 3_000,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    if (await isPasskeySafeOwner(protocolKit, passkeySigner)) {
+      return true;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  return false;
+}
+
+export async function addPasskeyOwner(
+  protocolKit: Safe,
+  passkeySigner: PasskeyArgType,
+): Promise<{ receipt: WaitForTransactionReceiptReturnType; txHash: `0x${string}` }> {
+  const addOwnerTx = await protocolKit.createAddOwnerTx({ passkey: passkeySigner });
+  const client = protocolKit.getSafeProvider().getExternalProvider();
+  const signedAddOwnerTx = await protocolKit.signTransaction(addOwnerTx, SigningMethod.ETH_SIGN);
+  const txResult = await protocolKit.executeTransaction(signedAddOwnerTx);
+  const txHash = txResult.hash as `0x${string}`;
+
+  try {
+    const receipt = await waitForTransactionReceipt(client, {
+      hash: txHash,
+      pollingInterval: 2_000,
+      timeout: 180_000,
+    });
+
+    return { receipt, txHash };
+  } catch (error) {
+    if (await waitUntilPasskeyOwner(protocolKit, passkeySigner)) {
+      return {
+        receipt: { transactionHash: txHash, status: 'success' } as WaitForTransactionReceiptReturnType,
+        txHash,
+      };
+    }
+
+    throw error;
+  }
+}
+
+export async function recoverPasskeyOwnerState(
+  passkeySigner: PasskeyArgType,
+): Promise<{ isOwner: boolean; ownerAddress: string | null; safeAddress: `0x${string}` | null }> {
+  const safeState = await initSafeAccount();
+
+  if (!safeState.isDeployed) {
+    return { isOwner: false, ownerAddress: null, safeAddress: null };
+  }
+
+  const isOwner = await waitUntilPasskeyOwner(safeState.protocolKit, passkeySigner, 5, 2_000);
+
+  if (!isOwner) {
+    return { isOwner: false, ownerAddress: null, safeAddress: safeState.safeAddress };
+  }
+
+  return {
+    isOwner: true,
+    ownerAddress: await getPasskeyOwnerAddress(safeState.protocolKit, passkeySigner),
+    safeAddress: safeState.safeAddress,
+  };
+}
+
+export async function initPasskeySignerProtocolKit(
+  safeAddress: `0x${string}`,
+  passkeySigner: PasskeyArgType,
+): Promise<Safe> {
+  return Safe.init({
+    provider: rpcUrl,
+    signer: passkeySigner,
     safeAddress,
   });
 }

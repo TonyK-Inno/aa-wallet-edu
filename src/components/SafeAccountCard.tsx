@@ -108,8 +108,7 @@ export function SafeAccountCard() {
 
       <Text style={styles.eduHint}>
         Edu / tutorial path: deployer EOA sends a normal Sepolia tx via Protocol Kit. Your wallet
-        address is a smart contract — not the passkey and not the deployer. Compare with the
-        ERC-4337 panel below for production-style sponsored deploy.
+        address is a smart contract — not the passkey and not the deployer.
       </Text>
 
       {configMessage ? (

@@ -1,24 +1,36 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NetworkBanner } from '../components/NetworkBanner';
+import { SafeAccountCard } from '../components/SafeAccountCard';
 
 export function OperationsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Text style={styles.title}>Operations</Text>
-        <Text style={styles.subtitle}>Safe smart account actions</Text>
+        <Text style={styles.subtitle}>Direct path — Protocol Kit on Sepolia</Text>
+        <Text style={styles.hint}>
+          Deploy, balance, sign, and send through normal Safe txs. ERC-4337 (sponsored UserOps) comes
+          later as a separate compare track — not a second tab yet.
+        </Text>
       </View>
 
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>Not built yet</Text>
-        <Text style={styles.emptyText}>
-          Phases 5–7 will add balance read, message signing, and send transaction through the
-          Safe (UserOperation / Protocol Kit flow). See PLAN.md.
-        </Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <NetworkBanner />
-      </View>
+        <SafeAccountCard />
+
+        <View style={styles.placeholder}>
+          <Text style={styles.placeholderTitle}>Coming in Phases 4–7</Text>
+          <Text style={styles.placeholderText}>
+            Add passkey owner → read balance → sign message → send transaction.{'\n'}
+            All on this tab, same direct Protocol Kit flow.
+          </Text>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -31,7 +43,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   header: {
-    gap: 4,
+    gap: 6,
     marginBottom: 16,
   },
   title: {
@@ -42,23 +54,31 @@ const styles = StyleSheet.create({
     color: '#555',
     fontSize: 16,
   },
-  empty: {
+  hint: {
+    color: '#888',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  scrollContent: {
+    gap: 12,
+    paddingBottom: 24,
+  },
+  placeholder: {
     backgroundColor: '#f8fafc',
     borderColor: '#e2e8f0',
     borderRadius: 12,
     borderWidth: 1,
-    gap: 12,
-    marginTop: 8,
-    padding: 20,
+    gap: 8,
+    padding: 16,
   },
-  emptyTitle: {
+  placeholderTitle: {
     color: '#334155',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
   },
-  emptyText: {
+  placeholderText: {
     color: '#64748b',
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 19,
   },
 });

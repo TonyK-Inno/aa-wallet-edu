@@ -36,7 +36,7 @@ Third project in the blockchain RN demo series (after WalletConnect + Privy).
 | Concept | Where in this app |
 |---------|-------------------|
 | EOA vs smart account | Safe contract address ≠ passkey |
-| ERC-4337 / UserOperations | (later phases) bundler path vs direct Safe txs |
+| ERC-4337 / UserOperations | Phase 10 — bundler + Pimlico paymaster vs direct Safe txs (Phase 3–7) |
 | Passkey as Safe owner | WebAuthn signer via Protocol Kit |
 | Multi-owner / threshold | Deploy config + guardian phase |
 | Social recovery (demo) | Guardian addresses approve recovery |
@@ -44,29 +44,48 @@ Third project in the blockchain RN demo series (after WalletConnect + Privy).
 
 ---
 
-## Architecture (target)
+## Architecture (dual track)
+
+This repo teaches **two deployment / execution paths** side by side:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  React Native UI (Expo Router tabs)                         │
 ├─────────────────────────────────────────────────────────────┤
 │  Passkeys (react-native-passkeys)                           │
-│  — device biometrics as signing credential                  │
 ├─────────────────────────────────────────────────────────────┤
-│  Safe Protocol Kit (@safe-global/protocol-kit)              │
-│  — predict address, deploy, add owner, sign, execute        │
+│  TRACK A — Direct (Phases 3–7)                              │
+│  @safe-global/protocol-kit — predict, deploy, sign, execute │
+│  Deployer EOA pays gas; normal Sepolia txs                  │
+├─────────────────────────────────────────────────────────────┤
+│  TRACK B — ERC-4337 (Phase 10)                              │
+│  @safe-global/relay-kit Safe4337Pack + Pimlico              │
+│  Bundler submits UserOps; paymaster sponsors gas            │
 ├─────────────────────────────────────────────────────────────┤
 │  viem — RPC reads, receipts, explorers                      │
 ├─────────────────────────────────────────────────────────────┤
-│  Sepolia RPC + (optional) bundler / paymaster               │
+│  Sepolia RPC + Pimlico bundler / paymaster (Track B only)   │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+**Why both?** The Safe RN tutorial uses the direct path (easier to follow). Production AA apps use ERC-4337 (gasless UX, batching). Same Safe concepts — different submission layer.
+
+| | Track A — Direct | Track B — ERC-4337 |
+|--|------------------|-------------------|
+| SDK | Protocol Kit | Relay Kit `Safe4337Pack` |
+| Deploy | `createSafeDeploymentTransaction` + EOA tx | Counterfactual deploy on first UserOp |
+| Gas | Deployer EOA needs Sepolia ETH | Pimlico paymaster sponsors (free tier) |
+| Phases | 3 → 7 (owner, balance, sign, send) | 10 (deploy now; sponsored send later) |
+| Predicted address | Standard Safe | Different (4337 module + setup) |
+
+Phases 4–7 continue on **Track A** so passkey-owner flows match the official tutorial. Track B reuses the same deployer signer for now; Phase 10b can add passkey-signed UserOps after Phase 4.
 
 ---
 
 ## Prerequisites
 
-- [ ] Sepolia test ETH on a **deployer EOA** (pays Safe deployment gas)
+- [ ] Sepolia test ETH on a **deployer EOA** (pays Safe deployment gas on **Track A** only)
+- [ ] **Pimlico API key** for **Track B** (sponsored UserOps — optional until Phase 10)
 - [ ] **Expo dev build** — Expo Go is not sufficient
 - [ ] **Passkeys on device/emulator** — Android emulator needs Play Store; iOS needs associated domain (ngrok + AASA server for real passkeys)
 - [ ] Read Safe RN tutorial end-to-end before Phase 2
@@ -146,10 +165,10 @@ Each phase = one chunk. After each: explain user flow, libraries, theory.
 **Goal:** Predict Safe address, deploy on Sepolia, show contract address.
 
 #### Build
-- [ ] Add `@safe-global/protocol-kit`
-- [ ] `src/lib/safe.ts` — predict, deploy (`activateAccount`)
-- [ ] `SafeAccountCard.tsx` — address, deployed flag, deploy button
-- [ ] Env: deployer PK + initial owners JSON
+- [x] Add `@safe-global/protocol-kit`
+- [x] `src/lib/safe.ts` — predict, deploy (`activateAccount`)
+- [x] `SafeAccountCard.tsx` — address, deployed flag, deploy button
+- [x] Env: deployer PK + initial owners JSON
 
 #### Teach
 - Smart account = contract; deployer EOA pays gas once
@@ -230,8 +249,29 @@ Each phase = one chunk. After each: explain user flow, libraries, theory.
 
 - [ ] Edu hints on all panels
 - [ ] Three-way comparison table (WC vs Privy vs AA)
-- [ ] README setup (env, passkeys domain, deployer wallet)
+- [ ] README setup (env, passkeys domain, deployer wallet, dual paths)
 - [ ] Link to master plan on Desktop
+
+---
+
+### Phase 10 — ERC-4337 path (Pimlico)
+
+**Goal:** Deploy Safe via sponsored UserOperation — production-style AA alongside Track A.
+
+#### Build
+- [x] Add `@safe-global/relay-kit`
+- [x] `src/config/erc4337.ts` — Pimlico bundler + paymaster URLs
+- [x] `src/lib/safe4337.ts` — `Safe4337Pack.init`, noop deploy UserOp
+- [x] `Safe4337Card.tsx` on Home — predict, sponsored deploy, explorer links
+- [ ] Phase 10b: sponsored send (reuse send panel pattern with UserOps)
+- [ ] Phase 10c: passkey-signed UserOps (after Phase 4)
+
+#### Teach
+- UserOperation vs normal tx; bundler + paymaster roles
+- Counterfactual deploy; why 4337 Safe address ≠ direct Safe address
+- When prod apps choose 4337 (gasless onboarding, batching)
+
+**Reference:** https://docs.safe.global/sdk/relay-kit/guides/4337-safe-sdk
 
 ---
 
@@ -242,13 +282,15 @@ Each phase = one chunk. After each: explain user flow, libraries, theory.
 | 0 | Expo + Router shell | ✅ |
 | 1 | Polyfills & dev build | ✅ |
 | 2 | Passkey onboarding | ✅ |
-| 3 | Deploy Safe | ⬜ |
+| 3 | Deploy Safe | ✅ |
 | 4 | Passkey as owner | ⬜ |
 | 5 | Read balance | ⬜ |
 | 6 | Sign message | ⬜ |
 | 7 | Send transaction | ⬜ |
 | 8 | Guardians (simplified) | ⬜ |
 | 9 | Polish & README | ⬜ |
+| 10 | ERC-4337 (Pimlico) | ✅ deploy UI |
+| 10b | ERC-4337 sponsored send | ⬜ |
 
 ---
 

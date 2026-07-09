@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "start": "adb reverse tcp:8081 tcp:8081 2>/dev/null; expo start --localhost",
-    "android": "adb reverse tcp:8081 tcp:8081 && expo run:android",
+    "android": "adb reverse tcp:8081 tcp:8081 && REACT_NATIVE_PACKAGER_HOSTNAME=127.0.0.1 EXPO_PACKAGER_PROXY_URL=http://127.0.0.1:8081 expo run:android",
+    "android:install": "adb reverse tcp:8081 tcp:8081 && expo run:android --no-bundler",
     "ios": "expo run:ios",
     "aasa": "npm start --prefix server/aasa",
     "aasa:install": "npm install --prefix server/aasa",
@@ -14,8 +15,11 @@
   "dependencies": {
     "@ethersproject/shims": "^5.8.0",
     "@react-native-async-storage/async-storage": "^3.1.1",
+    "@safe-global/protocol-kit": "^8.0.2",
+    "@safe-global/relay-kit": "^6.0.3",
     "@tanstack/react-query": "^5.101.2",
     "babel-preset-expo": "~57.0.0",
+    "buffer": "^6.0.3",
     "expo": "~57.0.2",
     "expo-build-properties": "^57.0.3",
     "expo-constants": "~57.0.3",

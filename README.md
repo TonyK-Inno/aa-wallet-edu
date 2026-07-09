@@ -14,7 +14,7 @@ Educational Expo app for **Account Abstraction** — Safe smart accounts + passk
 
 ## Status
 
-**Phase 2 complete** — passkey create / restore on Home tab. Phase 3 next: deploy Safe on Sepolia.
+**Phase 3 + 10 scaffold** — predict + deploy Safe on Sepolia (direct **and** ERC-4337). Phase 4 next: passkey as Safe owner on the direct path.
 
 ## Quick start
 
@@ -38,6 +38,8 @@ npm run start
 
 Scripts run `adb reverse` automatically when a device is connected.
 
+`npm run android` forces Metro to use `127.0.0.1` (same as `npm run start --localhost`) so USB + `adb reverse` works in one step. If Metro is already running via `npm run start`, use `npm run android:install` instead (native rebuild/install only, no second bundler).
+
 ## Environment variables
 
 See `.env.example`. Required over time:
@@ -48,6 +50,7 @@ See `.env.example`. Required over time:
 | `EXPO_PUBLIC_SAFE_DEPLOYER_PK` | Phase 3 (Sepolia test key only) |
 | `EXPO_PUBLIC_SAFE_OWNERS` | Phase 3 |
 | `EXPO_PUBLIC_PASSKEY_DOMAIN` | Phase 2 (ngrok HTTPS domain, no `https://`) |
+| `EXPO_PUBLIC_PIMLICO_API_KEY` | Phase 10 — ERC-4337 bundler + sponsored paymaster |
 
 ### Passkeys setup (Phase 2 — Android)
 
@@ -146,6 +149,39 @@ The **Safe contract on Sepolia stays on-chain**, but you **cannot sign** with th
 
 **Production:** replace ngrok with your own HTTPS domain and host `assetlinks.json` there. URL does not change, so passkeys and signing stay stable.
 
+### Safe deploy (Phase 3)
+
+Add to `.env` (Sepolia testnet only — never mainnet keys):
+
+```env
+EXPO_PUBLIC_SAFE_DEPLOYER_PK=0xYourDeployerPrivateKey
+EXPO_PUBLIC_SAFE_OWNERS=["0xYourDeployerAddress"]
+EXPO_PUBLIC_SAFE_SALT_NONCE=0
+```
+
+The **deployer EOA** pays gas to deploy the Safe. **`EXPO_PUBLIC_SAFE_OWNERS`** sets initial on-chain owners (edu default: deployer only, threshold 1). The predicted Safe contract address appears on Home before deploy; tap **Deploy Safe on Sepolia** once the deployer has test ETH.
+
+Restart Metro after changing `.env`.
+
+### Dual deploy paths
+
+Home shows **two panels** — same owners/salt in `.env`, different predicted addresses:
+
+| Panel | Path | Gas | SDK |
+|-------|------|-----|-----|
+| **Direct — Protocol Kit** | Normal Sepolia tx from deployer EOA | Deployer needs test ETH | `@safe-global/protocol-kit` |
+| **ERC-4337** | Sponsored UserOperation via Pimlico | Paymaster sponsors deploy | `@safe-global/relay-kit` |
+
+**Track A (Phases 3–7):** follow the [Safe RN passkeys tutorial](https://docs.safe.global/advanced/passkeys/tutorials/react-native) — add passkey owner, balance, sign, send.
+
+**Track B (Phase 10):** production-style AA. Get a free API key at [dashboard.pimlico.io](https://dashboard.pimlico.io):
+
+```env
+EXPO_PUBLIC_PIMLICO_API_KEY=your_pimlico_api_key
+```
+
+You still need `EXPO_PUBLIC_SAFE_DEPLOYER_PK` and `EXPO_PUBLIC_SAFE_OWNERS` — the deployer signs the UserOp (passkey signer comes in Phase 10c after Phase 4).
+
 ## Continuing in a new Cursor chat
 
 Open this folder in Cursor and paste the contents of **`CONTINUATION_PROMPT.md`** into the agent.
@@ -153,4 +189,5 @@ Open this folder in Cursor and paste the contents of **`CONTINUATION_PROMPT.md`*
 ## Docs
 
 - [Safe RN passkeys tutorial](https://docs.safe.global/advanced/passkeys/tutorials/react-native)
+- [Safe4337Pack + Pimlico guide](https://docs.safe.global/sdk/relay-kit/guides/4337-safe-sdk)
 - [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/)

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NetworkBanner } from '../components/NetworkBanner';
@@ -11,12 +11,15 @@ export function HomeScreen() {
         <Text style={styles.title}>AA Wallet Edu</Text>
         <Text style={styles.subtitle}>Smart account (Safe + passkeys)</Text>
         <Text style={styles.hint}>
-          Phase 2 — create a passkey on this device. Phase 3+ will deploy the Safe smart account on
-          Sepolia.
+          Create a passkey here first, then use the Operations tab to deploy and use your Safe on the
+          direct (manual) path.
         </Text>
       </View>
 
-      <View style={styles.panel}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <NetworkBanner />
         <PasskeyPanel />
 
@@ -28,7 +31,7 @@ export function HomeScreen() {
             This app: your wallet is a smart contract; passkey is an owner.
           </Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -42,7 +45,7 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: 8,
-    marginBottom: 20,
+    marginBottom: 16,
   },
   title: {
     fontSize: 28,
@@ -57,9 +60,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  panel: {
+  scrollContent: {
     gap: 12,
-    width: '100%',
+    paddingBottom: 24,
   },
   eduBox: {
     backgroundColor: '#ecfdf5',

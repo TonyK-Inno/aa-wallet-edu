@@ -102,8 +102,8 @@ export function Safe4337Card() {
 
       <Text style={styles.eduHint}>
         Production-style account abstraction: bundler submits a UserOperation, Pimlico paymaster
-        sponsors gas. The Safe deploys counterfactually on the first sponsored op — address differs
-        from the direct Protocol Kit path above.
+        sponsors gas. The 4337 Safe deploys counterfactually on the first sponsored op — its address
+        differs from the Direct tab Safe even with the same owners and salt in .env.
       </Text>
 
       {configMessage ? (

@@ -12,11 +12,11 @@ export function OperationsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Operations</Text>
-        <Text style={styles.subtitle}>Direct path — Protocol Kit on Sepolia</Text>
+        <Text style={styles.title}>Direct</Text>
+        <Text style={styles.subtitle}>Track A — Protocol Kit on Sepolia</Text>
         <Text style={styles.hint}>
-          Deploy, balance, sign, and send through normal Safe txs. ERC-4337 (sponsored UserOps) comes
-          later as a separate compare track — not a second tab yet.
+          Deploy, balance, sign, and send through normal Safe txs. For sponsored UserOperations
+          (bundler + paymaster), use the 4337 tab — different Safe address.
         </Text>
       </View>
 

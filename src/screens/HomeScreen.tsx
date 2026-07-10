@@ -11,8 +11,8 @@ export function HomeScreen() {
         <Text style={styles.title}>AA Wallet Edu</Text>
         <Text style={styles.subtitle}>Smart account (Safe + passkeys)</Text>
         <Text style={styles.hint}>
-          Create a passkey here first, then use the Operations tab to deploy and use your Safe on the
-          direct (manual) path.
+          Create a passkey here first, then use Direct for the tutorial path or 4337 for sponsored
+          UserOperations. Same passkey can own both Safes once each is set up.
         </Text>
       </View>
 

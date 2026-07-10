@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BalanceDisplay } from '../components/BalanceDisplay';
 import { NetworkBanner } from '../components/NetworkBanner';
 import { PasskeyOwnerCard } from '../components/PasskeyOwnerCard';
 import { SafeAccountCard } from '../components/SafeAccountCard';
@@ -24,11 +25,12 @@ export function OperationsScreen() {
         <NetworkBanner />
         <SafeAccountCard />
         <PasskeyOwnerCard />
+        <BalanceDisplay />
 
         <View style={styles.placeholder}>
-          <Text style={styles.placeholderTitle}>Coming in Phases 5–7</Text>
+          <Text style={styles.placeholderTitle}>Coming in Phases 6–7</Text>
           <Text style={styles.placeholderText}>
-            Read balance → sign message → send transaction.{'\n'}
+            Sign message → send transaction.{'\n'}
             All on this tab using the direct Protocol Kit flow with your passkey owner.
           </Text>
         </View>

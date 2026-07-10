@@ -3,8 +3,11 @@ import Safe, {
   getP256VerifierAddress,
   type PasskeyArgType,
 } from '@safe-global/protocol-kit';
+import type { PasskeyArgType } from '@safe-global/protocol-kit';
 import { SigningMethod } from '@safe-global/types-kit';
-import { waitForTransactionReceipt } from 'viem/actions';
+import type { SafeMessage } from '@safe-global/types-kit';
+import { getBalance, waitForTransactionReceipt } from 'viem/actions';
+import { createPublicClient, formatEther, http } from 'viem';
 import type { Account, Chain, Hex, Transport, WaitForTransactionReceiptReturnType } from 'viem';
 import type { WalletClient } from 'viem';
 
@@ -197,6 +200,39 @@ export async function recoverPasskeyOwnerState(
     isOwner: true,
     ownerAddress: await getPasskeyOwnerAddress(safeState.protocolKit, passkeySigner),
     safeAddress: safeState.safeAddress,
+  };
+}
+
+export async function getSafeEthBalance(safeAddress: `0x${string}`): Promise<string> {
+  const client = createPublicClient({
+    chain: sepoliaNetwork,
+    transport: http(rpcUrl),
+  });
+  const balanceWei = await getBalance(client, { address: safeAddress });
+
+  return formatEther(balanceWei);
+}
+
+export async function signPasskeyMessage(
+  passkeyProtocolKit: Safe,
+  message: string,
+): Promise<SafeMessage> {
+  const safeMessage = passkeyProtocolKit.createMessage(message);
+
+  return passkeyProtocolKit.signMessage(safeMessage, SigningMethod.ETH_SIGN);
+}
+
+export async function signMessageWithPasskeyOwner(
+  safeAddress: `0x${string}`,
+  passkeySigner: PasskeyArgType,
+  message: string,
+): Promise<{ message: string; encodedSignatures: string }> {
+  const passkeyProtocolKit = await initPasskeySignerProtocolKit(safeAddress, passkeySigner);
+  const signedMessage = await signPasskeyMessage(passkeyProtocolKit, message);
+
+  return {
+    message: String(signedMessage.data),
+    encodedSignatures: signedMessage.encodedSignatures(),
   };
 }
 

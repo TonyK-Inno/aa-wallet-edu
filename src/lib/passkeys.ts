@@ -107,7 +107,7 @@ export async function getPasskey(
   const challenge = bufferSourceToBase64Url(options?.publicKey?.challenge);
   const allowCredentials = options?.publicKey?.allowCredentials?.map((cred) => ({
     type: cred.type,
-    id: getBinaryString(cred.id),
+    id: bufferSourceToBase64Url(cred.id),
   }));
 
   const credential = await get({

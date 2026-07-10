@@ -3,9 +3,7 @@ import Safe, {
   getP256VerifierAddress,
   type PasskeyArgType,
 } from '@safe-global/protocol-kit';
-import type { PasskeyArgType } from '@safe-global/protocol-kit';
-import { SigningMethod } from '@safe-global/types-kit';
-import type { SafeMessage } from '@safe-global/types-kit';
+import { SigningMethod, type SafeMessage } from '@safe-global/types-kit';
 import { getBalance, waitForTransactionReceipt } from 'viem/actions';
 import { createPublicClient, formatEther, http } from 'viem';
 import type { Account, Chain, Hex, Transport, WaitForTransactionReceiptReturnType } from 'viem';
@@ -234,6 +232,79 @@ export async function signMessageWithPasskeyOwner(
     message: String(signedMessage.data),
     encodedSignatures: signedMessage.encodedSignatures(),
   };
+}
+
+export async function sendPasskeySafeTransaction(
+  deployerProtocolKit: Safe,
+  passkeyProtocolKit: Safe,
+  safeAddress: `0x${string}`,
+): Promise<{ receipt: WaitForTransactionReceiptReturnType; txHash: `0x${string}` }> {
+  const safeTransaction = await passkeyProtocolKit.createTransaction({
+    transactions: [
+      {
+        to: safeAddress,
+        value: '0',
+        data: '0x',
+      },
+    ],
+  });
+  const client = deployerProtocolKit.getSafeProvider().getExternalProvider();
+  const signedTransaction = await passkeyProtocolKit.signTransaction(safeTransaction);
+  const txResult = await deployerProtocolKit.executeTransaction(signedTransaction);
+  const txHash = txResult.hash as `0x${string}`;
+
+  try {
+    const receipt = await waitForTransactionReceipt(client, {
+      hash: txHash,
+      pollingInterval: 2_000,
+      timeout: 180_000,
+    });
+
+    return { receipt, txHash };
+  } catch (error) {
+    if (await waitUntilTransactionMined(client, txHash)) {
+      return {
+        receipt: { transactionHash: txHash, status: 'success' } as WaitForTransactionReceiptReturnType,
+        txHash,
+      };
+    }
+
+    throw error;
+  }
+}
+
+export async function sendDummyTransactionWithPasskeyOwner(
+  safeAddress: `0x${string}`,
+  passkeySigner: PasskeyArgType,
+): Promise<{ txHash: `0x${string}` }> {
+  const safeState = await initSafeAccount();
+  const passkeyProtocolKit = await initPasskeySignerProtocolKit(safeAddress, passkeySigner);
+  const { txHash } = await sendPasskeySafeTransaction(
+    safeState.protocolKit,
+    passkeyProtocolKit,
+    safeAddress,
+  );
+
+  return { txHash };
+}
+
+async function waitUntilTransactionMined(
+  client: ReturnType<Safe['getSafeProvider']> extends { getExternalProvider(): infer T } ? T : never,
+  txHash: `0x${string}`,
+  maxAttempts = 20,
+  delayMs = 3_000,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const receipt = await client.getTransactionReceipt({ hash: txHash });
+
+    if (receipt?.status === 'success') {
+      return true;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  return false;
 }
 
 export async function initPasskeySignerProtocolKit(

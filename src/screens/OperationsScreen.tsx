@@ -5,6 +5,7 @@ import { BalanceDisplay } from '../components/BalanceDisplay';
 import { NetworkBanner } from '../components/NetworkBanner';
 import { PasskeyOwnerCard } from '../components/PasskeyOwnerCard';
 import { SafeAccountCard } from '../components/SafeAccountCard';
+import { SendTransactionPanel } from '../components/SendTransactionPanel';
 import { SignMessagePanel } from '../components/SignMessagePanel';
 
 export function OperationsScreen() {
@@ -28,14 +29,7 @@ export function OperationsScreen() {
         <PasskeyOwnerCard />
         <BalanceDisplay />
         <SignMessagePanel />
-
-        <View style={styles.placeholder}>
-          <Text style={styles.placeholderTitle}>Coming in Phase 7</Text>
-          <Text style={styles.placeholderText}>
-            Send transaction from the Safe using your passkey owner.{'\n'}
-            Gas is paid from the Safe ETH balance you funded in Phase 5.
-          </Text>
-        </View>
+        <SendTransactionPanel />
       </ScrollView>
     </SafeAreaView>
   );
@@ -68,23 +62,5 @@ const styles = StyleSheet.create({
   scrollContent: {
     gap: 12,
     paddingBottom: 24,
-  },
-  placeholder: {
-    backgroundColor: '#f8fafc',
-    borderColor: '#e2e8f0',
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 8,
-    padding: 16,
-  },
-  placeholderTitle: {
-    color: '#334155',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  placeholderText: {
-    color: '#64748b',
-    fontSize: 13,
-    lineHeight: 19,
   },
 });

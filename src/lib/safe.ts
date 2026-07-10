@@ -4,9 +4,9 @@ import Safe, {
   type PasskeyArgType,
 } from '@safe-global/protocol-kit';
 import { SigningMethod, type SafeMessage } from '@safe-global/types-kit';
-import { getBalance, waitForTransactionReceipt } from 'viem/actions';
+import { getBalance, getTransactionReceipt, waitForTransactionReceipt } from 'viem/actions';
 import { createPublicClient, formatEther, http } from 'viem';
-import type { Account, Chain, Hex, Transport, WaitForTransactionReceiptReturnType } from 'viem';
+import type { Account, Chain, Hex, PublicClient, Transport, WaitForTransactionReceiptReturnType } from 'viem';
 import type { WalletClient } from 'viem';
 
 import { getSafeOwners, safeDeployerPrivateKey, safeSaltNonce } from '../config/safe';
@@ -262,7 +262,7 @@ export async function sendPasskeySafeTransaction(
 
     return { receipt, txHash };
   } catch (error) {
-    if (await waitUntilTransactionMined(client, txHash)) {
+    if (await waitUntilTransactionConfirmed(client, txHash)) {
       return {
         receipt: { transactionHash: txHash, status: 'success' } as WaitForTransactionReceiptReturnType,
         txHash,
@@ -288,14 +288,14 @@ export async function sendDummyTransactionWithPasskeyOwner(
   return { txHash };
 }
 
-async function waitUntilTransactionMined(
-  client: ReturnType<Safe['getSafeProvider']> extends { getExternalProvider(): infer T } ? T : never,
+async function waitUntilTransactionConfirmed(
+  client: PublicClient,
   txHash: `0x${string}`,
   maxAttempts = 20,
   delayMs = 3_000,
 ): Promise<boolean> {
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-    const receipt = await client.getTransactionReceipt({ hash: txHash });
+    const receipt = await getTransactionReceipt(client, { hash: txHash });
 
     if (receipt?.status === 'success') {
       return true;

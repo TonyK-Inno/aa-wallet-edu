@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NetworkBanner } from '../components/NetworkBanner';
 import { Safe4337BalanceDisplay } from '../components/Safe4337BalanceDisplay';
 import { Safe4337Card } from '../components/Safe4337Card';
+import { Safe4337PasskeyOwnerCard } from '../components/Safe4337PasskeyOwnerCard';
 
 export function AccountAbstractionScreen() {
   return (
@@ -24,22 +25,20 @@ export function AccountAbstractionScreen() {
         <NetworkBanner />
         <Safe4337Card />
         <Safe4337BalanceDisplay />
+        <Safe4337PasskeyOwnerCard />
 
         <View style={styles.eduBox}>
           <Text style={styles.eduTitle}>Passkey — same device key, different Safe</Text>
           <Text style={styles.eduText}>
-            Create and store your passkey on Home (unchanged).{'\n'}
-            Track A adds that passkey as owner on the direct Safe via a normal tx.{'\n'}
-            Track B will add the same passkey as owner on this 4337 Safe via a sponsored UserOp
-            (Phase 10c). Biometric unlock is the same; only the on-chain Safe contract differs.
+            One passkey on Home can own both Safes, but each Safe needs its own add-owner step. Direct
+            tab used a normal tx; this tab uses a sponsored UserOp (Phase 10c).
           </Text>
         </View>
 
         <View style={styles.placeholder}>
-          <Text style={styles.placeholderTitle}>Coming in Phases 10c–10e</Text>
+          <Text style={styles.placeholderTitle}>Coming in Phases 10d–10e</Text>
           <Text style={styles.placeholderText}>
-            Passkey owner (UserOp) → sign message → sponsored send.{'\n'}
-            Compare with the Direct tab to see UserOps vs normal txs.
+            Sign message → sponsored send with passkey-signed UserOps.
           </Text>
         </View>
       </ScrollView>

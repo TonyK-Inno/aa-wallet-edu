@@ -69,15 +69,12 @@ export function Safe4337Card() {
     try {
       const { userOpHash: opHash, receipt, safeAddress } = await deploySafe4337Account(account.pack);
 
-      setAccount({
-        pack: account.pack,
-        safeAddress,
-        isDeployed: true,
-      });
+      const refreshed = await initSafe4337Account();
+      setAccount(refreshed);
       setUserOpHash(opHash);
       setDeployTxHash(receipt.receipt.transactionHash);
       setStatusMessage(
-        'Safe deployed via sponsored UserOperation. Pimlico paymaster covered gas — deployer EOA did not need Sepolia ETH.',
+        `Safe deployed via sponsored UserOperation at ${formatAddress(safeAddress)}. Pimlico paymaster covered gas — deployer EOA did not need Sepolia ETH.`,
       );
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'ERC-4337 deployment failed.');

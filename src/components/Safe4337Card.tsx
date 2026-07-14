@@ -16,7 +16,7 @@ import {
   type Safe4337AccountState,
 } from '../lib/safe4337';
 import { formatAddress } from '../utils/formatAddress';
-import { getSepoliaAddressUrl, getSepoliaTxUrl } from '../utils/openExplorer';
+import { getJiffyscanUserOpUrl, getSepoliaAddressUrl, getSepoliaTxUrl } from '../utils/openExplorer';
 
 export function Safe4337Card() {
   const [account, setAccount] = useState<Safe4337AccountState | null>(null);
@@ -67,12 +67,12 @@ export function Safe4337Card() {
     setDeployTxHash(null);
 
     try {
-      const { userOpHash: opHash, receipt, safeAddress } = await deploySafe4337Account(account.pack);
+      const { userOpHash: opHash, onChainTxHash, safeAddress } = await deploySafe4337Account(account.pack);
 
       const refreshed = await initSafe4337Account();
       setAccount(refreshed);
       setUserOpHash(opHash);
-      setDeployTxHash(receipt.receipt.transactionHash);
+      setDeployTxHash(onChainTxHash);
       setStatusMessage(
         `Safe deployed via sponsored UserOperation at ${formatAddress(safeAddress)}. Pimlico paymaster covered gas — deployer EOA did not need Sepolia ETH.`,
       );
@@ -132,14 +132,19 @@ export function Safe4337Card() {
           ) : null}
 
           {userOpHash ? (
-            <Text selectable style={styles.metaText}>
-              UserOp hash: {userOpHash}
-            </Text>
+            <>
+              <Text selectable style={styles.metaText}>
+                UserOp hash: {userOpHash}
+              </Text>
+              <Pressable onPress={() => Linking.openURL(getJiffyscanUserOpUrl(userOpHash))}>
+                <Text style={styles.linkText}>View UserOp on Jiffyscan</Text>
+              </Pressable>
+            </>
           ) : null}
 
           {deployTxHash ? (
             <Pressable onPress={() => Linking.openURL(getSepoliaTxUrl(deployTxHash))}>
-              <Text style={styles.linkText}>View on-chain tx on Etherscan</Text>
+              <Text style={styles.linkText}>View bundle tx on Etherscan</Text>
             </Pressable>
           ) : null}
 

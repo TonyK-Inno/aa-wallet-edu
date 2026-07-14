@@ -5,6 +5,8 @@ import { NetworkBanner } from '../components/NetworkBanner';
 import { Safe4337BalanceDisplay } from '../components/Safe4337BalanceDisplay';
 import { Safe4337Card } from '../components/Safe4337Card';
 import { Safe4337PasskeyOwnerCard } from '../components/Safe4337PasskeyOwnerCard';
+import { Safe4337SendTransactionPanel } from '../components/Safe4337SendTransactionPanel';
+import { Safe4337SignMessagePanel } from '../components/Safe4337SignMessagePanel';
 
 export function AccountAbstractionScreen() {
   return (
@@ -26,19 +28,15 @@ export function AccountAbstractionScreen() {
         <Safe4337Card />
         <Safe4337BalanceDisplay />
         <Safe4337PasskeyOwnerCard />
+        <Safe4337SignMessagePanel />
+        <Safe4337SendTransactionPanel />
 
         <View style={styles.eduBox}>
-          <Text style={styles.eduTitle}>Passkey — same device key, different Safe</Text>
+          <Text style={styles.eduTitle}>Track A vs Track B</Text>
           <Text style={styles.eduText}>
-            One passkey on Home can own both Safes, but each Safe needs its own add-owner step. Direct
-            tab used a normal tx; this tab uses a sponsored UserOp (Phase 10c).
-          </Text>
-        </View>
-
-        <View style={styles.placeholder}>
-          <Text style={styles.placeholderTitle}>Coming in Phases 10d–10e</Text>
-          <Text style={styles.placeholderText}>
-            Sign message → sponsored send with passkey-signed UserOps.
+            Direct tab: deployer EOA signs setup txs and pays broadcast gas.{'\n'}
+            4337 tab: UserOps through Pimlico — passkey signs ops, paymaster sponsors gas.{'\n'}
+            Same passkey can own both Safes; fund and operate each address separately.
           </Text>
         </View>
       </ScrollView>
@@ -92,23 +90,5 @@ const styles = StyleSheet.create({
     color: '#5b21b6',
     fontSize: 13,
     lineHeight: 20,
-  },
-  placeholder: {
-    backgroundColor: '#f5f3ff',
-    borderColor: '#ddd6fe',
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 8,
-    padding: 16,
-  },
-  placeholderTitle: {
-    color: '#3730a3',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  placeholderText: {
-    color: '#6d28d9',
-    fontSize: 13,
-    lineHeight: 19,
   },
 });

@@ -20,7 +20,7 @@ import {
 } from '../lib/safe4337';
 import { getStoredPasskey } from '../lib/storage';
 import { formatAddress } from '../utils/formatAddress';
-import { getSepoliaTxUrl } from '../utils/openExplorer';
+import { getJiffyscanUserOpUrl, getSepoliaTxUrl } from '../utils/openExplorer';
 
 export function Safe4337PasskeyOwnerCard() {
   const [isLoading, setIsLoading] = useState(true);
@@ -107,10 +107,6 @@ export function Safe4337PasskeyOwnerCard() {
         'Passkey added as 4337 Safe owner via sponsored UserOp. Deployer EOA signed this setup op; later steps can use passkey biometrics.',
       );
     } catch (error) {
-      const txHashFromError = error instanceof Error
-        ? (error.message.match(/0x[a-fA-F0-9]{64}/)?.[0] ?? null)
-        : null;
-
       try {
         const storedPasskey = await getStoredPasskey();
         if (storedPasskey) {
@@ -118,7 +114,6 @@ export function Safe4337PasskeyOwnerCard() {
           const recovered = await recoverPasskey4337OwnerState(passkeySigner);
 
           if (recovered.isOwner && recovered.ownerAddress) {
-            setOnChainTxHash(txHashFromError);
             setPasskeyOwnerAddress(recovered.ownerAddress);
             setIsPasskeyOwner(true);
             setStatusMessage('Passkey owner added on 4337 Safe (RPC or bundler was slow to return the receipt).');
@@ -186,14 +181,19 @@ export function Safe4337PasskeyOwnerCard() {
       )}
 
       {userOpHash ? (
-        <Text selectable style={styles.metaText}>
-          UserOp hash: {userOpHash}
-        </Text>
+        <>
+          <Text selectable style={styles.metaText}>
+            UserOp hash: {userOpHash}
+          </Text>
+          <Pressable onPress={() => Linking.openURL(getJiffyscanUserOpUrl(userOpHash))}>
+            <Text style={styles.linkText}>View UserOp on Jiffyscan</Text>
+          </Pressable>
+        </>
       ) : null}
 
       {onChainTxHash ? (
         <Pressable onPress={() => Linking.openURL(getSepoliaTxUrl(onChainTxHash))}>
-          <Text style={styles.linkText}>View on-chain tx on Etherscan</Text>
+          <Text style={styles.linkText}>View bundle tx on Etherscan</Text>
         </Pressable>
       ) : null}
 
